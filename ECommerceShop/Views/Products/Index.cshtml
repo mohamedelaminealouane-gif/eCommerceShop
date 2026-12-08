@@ -1,0 +1,66 @@
+﻿@model ProductListViewModel
+@{
+    ViewData["Title"] = "Catalogue";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Notre <span style="color:var(--pf-lime-dark)">catalogue</span></h2>
+
+    <form method="get" asp-action="Index" class="pf-filters row g-2 mb-3 mx-0">
+        <div class="col-md-3"><input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Produit ou marque" /></div>
+        <div class="col-md-2">
+            <select name="categoryId" class="form-select">
+                <option value="">Toutes les catégories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><input type="number" name="minPrice" value="@Model.MinPrice" class="form-control" placeholder="Prix min" /></div>
+        <div class="col-md-2"><input type="number" name="maxPrice" value="@Model.MaxPrice" class="form-control" placeholder="Prix max" /></div>
+        <div class="col-md-2">
+            <select name="sort" class="form-select">
+                <option value="popularity" selected="@(Model.Sort == "popularity")">Popularité</option>
+                <option value="price_asc" selected="@(Model.Sort == "price_asc")">Prix croissant</option>
+                <option value="price_desc" selected="@(Model.Sort == "price_desc")">Prix décroissant</option>
+                <option value="name" selected="@(Model.Sort == "name")">Nom (A-Z)</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-grid"><button type="submit" class="btn btn-lime">OK</button></div>
+    </form>
+
+    <p class="text-muted small">@Model.TotalItems produit(s) trouvé(s)</p>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="alert alert-warning">Aucun produit ne correspond à votre recherche.</div>
+    }
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach (var p in Model.Products)
+        {
+            <div class="col"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4 pf-page">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-sort="@Model.Sort">‹</a>
+                </li>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-sort="@Model.Sort">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-sort="@Model.Sort">›</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

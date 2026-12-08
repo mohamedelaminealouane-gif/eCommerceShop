@@ -1,0 +1,117 @@
+﻿@using ECommerceShop.Data
+@inject ApplicationDbContext Db
+@{
+    var navCategories = Db.Categories.OrderBy(c => c.Id).ToList();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PowerZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="pf-promo">🔥 OFFRE D'HIVER : jusqu'à -30 % sur les machines | Livraison offerte dès 300 TND</div>
+
+    <header class="pf-header">
+        <div class="container pf-header-top">
+            <a class="pf-logo" href="/">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <div>POWERZONE<small>STRONGER EVERYDAY</small></div>
+            </a>
+
+            <form class="pf-search" method="get" asp-controller="Products" asp-action="Index">
+                <input type="text" name="search" placeholder="Rechercher matériel, compléments, marques..." />
+                <button type="submit"><i class="bi bi-search"></i></button>
+            </form>
+
+            <div class="pf-actions">
+                <partial name="_LoginPartial" />
+                <a class="pf-icon-link" href="/Cart"><i class="bi bi-cart3"></i><span>Panier</span></a>
+            </div>
+        </div>
+        <nav class="pf-nav">
+            <div class="container">
+                <a asp-controller="Products" asp-action="Index">Tout le catalogue</a>
+                @foreach (var c in navCategories)
+                {
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id">@c.Name</a>
+                }
+                <a asp-controller="Products" asp-action="Index" asp-route-sort="popularity">Meilleures ventes</a>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @{
+            var area = ViewContext.RouteData.Values["area"]?.ToString();
+            var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+            var isManage = area == "Identity" && page.StartsWith("/Account/Manage");
+            var isAuth = area == "Identity" && !isManage;
+        }
+        <main role="main">
+            @if (isAuth)
+            {
+                <div class="auth-bg">
+                    <div class="auth-card">
+                        @RenderBody()
+                    </div>
+                </div>
+            }
+            else if (isManage)
+            {
+                <div class="container pf-section">
+                    @RenderBody()
+                </div>
+            }
+            else
+            {
+                @RenderBody()
+            }
+        </main>
+    </main>
+
+    <footer class="pf-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="pf-logo mb-3"><i class="bi bi-lightning-charge-fill"></i> POWERZONE</div>
+                    <p>Matériel de musculation et compléments alimentaires pour les athlètes exigeants.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Boutique</h6>
+                    @foreach (var c in navCategories)
+                    {
+                        <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id">@c.Name</a>
+                    }
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Aide</h6>
+                    <a href="#">Contact</a><a href="#">Livraison</a><a href="#">Retours</a><a href="#">FAQ</a>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Mon compte</h6>
+                    <a asp-area="Identity" asp-page="/Account/Login">Connexion</a>
+                    <a asp-area="Identity" asp-page="/Account/Register">Inscription</a>
+                    <a href="/Orders">Mes commandes</a>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Paiement</h6>
+                    <p>Paiement à la livraison<br />Carte bancaire</p>
+                </div>
+            </div>
+            <div class="pf-copy">© @DateTime.Now.Year PowerZone. Tous droits réservés.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
