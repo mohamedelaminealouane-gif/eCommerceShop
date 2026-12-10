@@ -1,0 +1,87 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-4 text-uppercase">Mon <span style="color:var(--pf-lime-dark)">profil</span></h2>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="form-card">
+                <h5 class="mb-3">Informations personnelles</h5>
+                <form asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" value="@Model.Email" disabled />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumberContact" class="form-label"></label>
+                        <input asp-for="PhoneNumberContact" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-lime">ENREGISTRER</button>
+                        <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword" class="btn btn-outline-dark">Changer le mot de passe</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="form-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Dernières commandes</h5>
+                    <a asp-controller="Orders" asp-action="Index" class="small">Tout voir →</a>
+                </div>
+
+                @if (!Model.RecentOrders.Any())
+                {
+                    <p class="text-muted mb-0">Aucune commande pour le moment.</p>
+                }
+                else
+                {
+                    <table class="table align-middle mb-0">
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="fw-bold text-dark">@o.OrderNumber</a>
+                                    <div class="small text-muted">@o.OrderDate.ToString("dd/MM/yyyy")</div>
+                                </td>
+                                <td class="text-end">@o.Total.ToString("0.00") TND</td>
+                            </tr>
+                        }
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}

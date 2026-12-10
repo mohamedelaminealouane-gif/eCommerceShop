@@ -1,0 +1,38 @@
+﻿@model List<Order>
+@{
+    ViewData["Title"] = "Mes commandes";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-4 text-uppercase">Mes <span style="color:var(--pf-lime-dark)">commandes</span></h2>
+
+    @if (!Model.Any())
+    {
+        <div class="form-card text-center py-5">
+            <i class="bi bi-box-seam display-3 text-muted"></i>
+            <h5 class="mt-3">Vous n'avez pas encore de commande</h5>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-lime mt-2">VOIR LE CATALOGUE</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>N° commande</th><th>Date</th><th>Articles</th><th>Total</th><th></th></tr></thead>
+                <tbody>
+                    <span class="badge @o.Status.Badge()">@o.Status.Label()</span>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@o.OrderNumber</td>
+                            <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@o.Items.Sum(i => i.Quantity)</td>
+                            <td>@o.Total.ToString("0.00") TND</td>
+                            <td class="text-end"><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Détails</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

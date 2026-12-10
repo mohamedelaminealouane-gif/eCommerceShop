@@ -6,8 +6,7 @@
         <span class="pf-badge">Populaire</span>
     }
     <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="pf-card-img">
-        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy"
-        <img src="@Model.ImageUrl" alt="@Model.Name" data-fallback />
+        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" data-fallback />
     </a>
     <div class="pf-card-body">
         <span class="pf-card-cat">@Model.Category?.Name</span>
@@ -15,8 +14,19 @@
         <span class="pf-card-brand">@Model.Brand</span>
         <div class="pf-card-foot">
             <span class="pf-price">@Model.Price.ToString("0.00") TND</span>
-            @* Étape panier : ce lien deviendra un formulaire "Ajouter au panier" *@
-            <a class="pf-cart-btn" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" title="Voir le produit"><i class="bi bi-cart-plus"></i></a>
+            @if (Model.Stock > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path.Value + Context.Request.QueryString.Value)" />
+                    <button type="submit" class="pf-cart-btn" title="Ajouter au panier"><i class="bi bi-cart-plus"></i></button>
+                </form>
+            }
+            else
+            {
+                <span class="small text-danger fw-semibold">Rupture</span>
+            }
         </div>
     </div>
 </div>

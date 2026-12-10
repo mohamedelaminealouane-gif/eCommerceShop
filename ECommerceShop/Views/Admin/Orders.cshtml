@@ -1,0 +1,51 @@
+﻿@model List<Order>
+@{
+    ViewData["Title"] = "Commandes";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as OrderStatus?;
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Toutes les <span style="color:var(--pf-lime-dark)">commandes</span></h2>
+    <partial name="_AdminNav" />
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5"><input name="search" value="@search" class="form-control" placeholder="N° commande, client ou téléphone" /></div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">Tous les statuts</option>
+                @foreach (var s in Enum.GetValues<OrderStatus>())
+                {
+                    <option value="@s" selected="@(status == s)">@s.Label()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-lime">FILTRER</button></div>
+        <div class="col-md-2 d-grid"><a asp-action="ExportOrders" class="btn btn-outline-dark"><i class="bi bi-download"></i> CSV</a></div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Téléphone</th><th>Ville</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@o.OrderNumber</td>
+                        <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@o.FullName</td>
+                        <td>@o.Phone</td>
+                        <td>@o.City</td>
+                        <td>@o.Total.ToString("0.00") TND</td>
+                        <td><span class="badge @o.Status.Badge()">@o.Status.Label()</span></td>
+                        <td class="text-end"><a asp-action="OrderDetails" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Détails</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any())
+        {
+            <p class="text-muted">Aucune commande trouvée.</p>
+        }
+    </div>
+</div>

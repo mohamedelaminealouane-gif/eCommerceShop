@@ -1,0 +1,86 @@
+﻿@model List<CartItem>
+@{
+    ViewData["Title"] = "Mon panier";
+    var subtotal = Model.Sum(i => i.Quantity * i.Product!.Price);
+    var shipping = ShippingPolicy.Fee(subtotal);
+}
+
+<div class="container pf-section">
+    <h2 class="mb-4 text-uppercase">Mon <span style="color:var(--pf-lime-dark)">panier</span></h2>
+
+    @if (!Model.Any())
+    {
+        <div class="form-card text-center py-5">
+            <i class="bi bi-cart-x display-3 text-muted"></i>
+            <h5 class="mt-3">Votre panier est vide</h5>
+            <p class="text-muted">Découvrez notre matériel et nos compléments.</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-lime">VOIR LE CATALOGUE</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table align-middle cart-table">
+                        <thead>
+                            <tr><th>Produit</th><th>Prix</th><th>Quantité</th><th>Sous-total</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@item.Product!.ImageUrl" alt="@item.Product.Name" data-fallback />
+                                            <div>
+                                                <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="fw-semibold text-dark">@item.Product.Name</a>
+                                                <div class="small text-muted">@item.Product.Brand</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@item.Product.Price.ToString("0.00") TND</td>
+                                    <td>
+                                        <form asp-action="Update" method="post" class="qty-form">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.Product.Stock" class="form-control form-control-sm" data-autosubmit />
+                                            <button type="submit" class="btn btn-sm btn-outline-dark" title="Mettre à jour"><i class="bi bi-arrow-repeat"></i></button>
+                                        </form>
+                                    </td>
+                                    <td class="fw-bold">@((item.Quantity * item.Product.Price).ToString("0.00")) TND</td>
+                                    <td>
+                                        <form asp-action="Remove" method="post">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">← Continuer mes achats</a>
+                    <form asp-action="Clear" method="post">
+                        <button type="submit" class="btn btn-outline-danger">Vider le panier</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h5 class="mb-3 text-uppercase">Récapitulatif</h5>
+                    <div class="line"><span>Sous-total</span><span>@subtotal.ToString("0.00") TND</span></div>
+                    <div class="line"><span>Livraison</span><span>@(shipping == 0 ? "Offerte" : shipping.ToString("0.00") + " TND")</span></div>
+                    @if (shipping > 0)
+                    {
+                        <small class="text-secondary d-block mb-2">Livraison offerte dès @ShippingPolicy.FreeThreshold.ToString("0") TND</small>
+                    }
+                    <div class="line total"><span>Total</span><span>@((subtotal + shipping).ToString("0.00")) TND</span></div>
+                    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-lime w-100 mt-3">COMMANDER</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

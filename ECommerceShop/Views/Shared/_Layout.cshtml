@@ -1,7 +1,20 @@
-﻿@using ECommerceShop.Data
+﻿@using System.Security.Claims
+@using ECommerceShop.Data
 @inject ApplicationDbContext Db
 @{
     var navCategories = Db.Categories.OrderBy(c => c.Id).ToList();
+
+    var cartCount = 0;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        cartCount = Db.CartItems.Where(c => c.UserId == uid).Sum(c => (int?)c.Quantity) ?? 0;
+    }
+
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var isManage = area == "Identity" && page.StartsWith("/Account/Manage");
+    var isAuth = area == "Identity" && !isManage;
 }
 <!DOCTYPE html>
 <html lang="fr">
@@ -32,7 +45,14 @@
 
             <div class="pf-actions">
                 <partial name="_LoginPartial" />
-                <a class="pf-icon-link" href="/Cart"><i class="bi bi-cart3"></i><span>Panier</span></a>
+                <a class="pf-icon-link pf-cart-link" asp-controller="Cart" asp-action="Index">
+                    <i class="bi bi-cart3"></i>
+                    @if (cartCount > 0)
+                    {
+                        <b class="cart-badge">@cartCount</b>
+                    }
+                    <span>Panier</span>
+                </a>
             </div>
         </div>
         <nav class="pf-nav">
@@ -47,33 +67,42 @@
         </nav>
     </header>
 
+    @if (TempData["Success"] is string okMsg)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show mb-0">
+                @okMsg <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] is string errMsg)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show mb-0">
+                @errMsg <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
     <main role="main">
-        @{
-            var area = ViewContext.RouteData.Values["area"]?.ToString();
-            var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
-            var isManage = area == "Identity" && page.StartsWith("/Account/Manage");
-            var isAuth = area == "Identity" && !isManage;
-        }
-        <main role="main">
-            @if (isAuth)
-            {
-                <div class="auth-bg">
-                    <div class="auth-card">
-                        @RenderBody()
-                    </div>
-                </div>
-            }
-            else if (isManage)
-            {
-                <div class="container pf-section">
+        @if (isAuth)
+        {
+            <div class="auth-bg">
+                <div class="auth-card">
                     @RenderBody()
                 </div>
-            }
-            else
-            {
+            </div>
+        }
+        else if (isManage)
+        {
+            <div class="container pf-section">
                 @RenderBody()
-            }
-        </main>
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
     </main>
 
     <footer class="pf-footer">
@@ -98,11 +127,12 @@
                     <h6>Mon compte</h6>
                     <a asp-area="Identity" asp-page="/Account/Login">Connexion</a>
                     <a asp-area="Identity" asp-page="/Account/Register">Inscription</a>
-                    <a href="/Orders">Mes commandes</a>
+                    <a asp-controller="Profile" asp-action="Index">Mon profil</a>
+                    <a asp-controller="Orders" asp-action="Index">Mes commandes</a>
                 </div>
                 <div class="col-6 col-lg-2">
                     <h6>Paiement</h6>
-                    <p>Paiement à la livraison<br />Carte bancaire</p>
+                    <p>Paiement à la livraison</p>
                 </div>
             </div>
             <div class="pf-copy">© @DateTime.Now.Year PowerZone. Tous droits réservés.</div>

@@ -2,11 +2,19 @@
 @using ECommerceShop.Models
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
-
+@if (User.IsInRole("Admin"))
+{
+    <a class="pf-icon-link text-lime" asp-controller="Admin" asp-action="Index" title="Administration">
+        <i class="bi bi-speedometer2"></i><span>Admin</span>
+    </a>
+}
 @if (SignInManager.IsSignedIn(User))
 {
-    <a class="pf-icon-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Mon compte">
-        <i class="bi bi-person"></i><span>Mon compte</span>
+    <a class="pf-icon-link" asp-controller="Orders" asp-action="Index" title="Mes commandes">
+        <i class="bi bi-box-seam"></i><span>Commandes</span>
+    </a>
+    <a class="pf-icon-link" asp-controller="Profile" asp-action="Index" title="Mon profil">
+        <i class="bi bi-person"></i><span>Mon profil</span>
     </a>
     <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
         <button type="submit" class="pf-icon-link btn-reset"><i class="bi bi-box-arrow-right"></i><span>Déconnexion</span></button>

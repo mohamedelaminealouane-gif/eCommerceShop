@@ -7,6 +7,7 @@ public class Order
     public int Id { get; set; }
     public string OrderNumber { get; set; } = "";     // e.g. CMD-20261202-4831
     public DateTime OrderDate { get; set; } = DateTime.Now;
+    public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
     public string UserId { get; set; } = "";
     public ApplicationUser? User { get; set; }

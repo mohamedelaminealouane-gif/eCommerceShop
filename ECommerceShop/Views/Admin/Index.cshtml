@@ -1,0 +1,101 @@
+﻿@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Tableau de <span style="color:var(--pf-lime-dark)">bord</span></h2>
+    <partial name="_AdminNav" />
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="kpi"><i class="bi bi-cash-stack"></i><div><small>Chiffre d'affaires</small><b>@Model.Revenue.ToString("0.00") TND</b></div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><i class="bi bi-receipt"></i><div><small>Commandes</small><b>@Model.OrdersCount</b></div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><i class="bi bi-hourglass-split"></i><div><small>En attente</small><b>@Model.PendingCount</b></div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><i class="bi bi-people"></i><div><small>Clients</small><b>@Model.CustomersCount</b></div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8"><div class="form-card"><h6 class="text-uppercase">Ventes des 7 derniers jours (TND)</h6><canvas id="salesChart" height="110"></canvas></div></div>
+        <div class="col-lg-4"><div class="form-card"><h6 class="text-uppercase">Ventes par catégorie</h6><canvas id="catChart"></canvas></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="form-card h-100">
+                <h6 class="text-uppercase">Top produits vendus</h6>
+                @if (!Model.TopProducts.Any())
+                {
+                    <p class="text-muted mb-0">Aucune vente pour le moment.</p>
+                }
+                @foreach (var t in Model.TopProducts)
+                {
+                    <div class="d-flex justify-content-between border-bottom py-2"><span>@t.Name</span><b>@t.Qty</b></div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="form-card h-100">
+                <h6 class="text-uppercase text-danger"><i class="bi bi-exclamation-triangle"></i> Alertes de stock</h6>
+                @if (!Model.LowStock.Any())
+                {
+                    <p class="text-muted mb-0">Tous les stocks sont suffisants.</p>
+                }
+                @foreach (var p in Model.LowStock)
+                {
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <span>@p.Name</span>
+                        <span class="badge @(p.Stock == 0 ? "bg-danger" : "bg-warning text-dark")">@(p.Stock == 0 ? "Rupture" : p.Stock + " restants")</span>
+                    </div>
+                }
+                <a asp-action="Products" asp-route-lowOnly="true" class="small d-block mt-2">Gérer le stock →</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="form-card h-100">
+                <h6 class="text-uppercase">Dernières commandes</h6>
+                @if (!Model.RecentOrders.Any())
+                {
+                    <p class="text-muted mb-0">Aucune commande.</p>
+                }
+                @foreach (var o in Model.RecentOrders)
+                {
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <a asp-action="OrderDetails" asp-route-id="@o.Id" class="fw-bold text-dark">@o.OrderNumber</a>
+                            <div class="small text-muted">@o.FullName</div>
+                        </div>
+                        <div class="text-end"><div>@o.Total.ToString("0.00") TND</div><span class="badge @o.Status.Badge()">@o.Status.Label()</span></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: @Json.Serialize(Model.SalesLabels),
+                datasets: [{
+                    label: 'Ventes (TND)', data: @Json.Serialize(Model.SalesValues),
+                    borderColor: '#aed10f', backgroundColor: 'rgba(200,243,29,.25)', fill: true, tension: .35
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        new Chart(document.getElementById('catChart'), {
+            type: 'doughnut',
+            data: {
+                labels: @Json.Serialize(Model.CategoryLabels),
+                datasets: [{
+                    data: @Json.Serialize(Model.CategoryValues),
+                    backgroundColor: ['#c8f31d', '#0b0f14', '#6b7580', '#aed10f', '#252d37']
+                }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+}

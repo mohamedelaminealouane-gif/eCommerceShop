@@ -36,7 +36,15 @@
                 <p class="text-danger fw-semibold"><i class="bi bi-x-circle"></i> Rupture de stock</p>
             }
 
-            @* Le bouton "Ajouter au panier" viendra ici à l'étape panier *@
+            @if (Model.Stock > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2 align-items-center mt-3">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path.Value" />
+                    <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" class="form-control" style="width:90px" />
+                    <button type="submit" class="btn btn-lime"><i class="bi bi-cart-plus"></i> Ajouter au panier</button>
+                </form>
+            }
 
             <a asp-action="Index" class="btn btn-outline-dark mt-2">← Retour au catalogue</a>
         </div>
