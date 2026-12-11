@@ -16,6 +16,11 @@ public class Product
     public int Popularity { get; set; }
     public int Stock { get; set; }
 
+    // Notes clients (mises à jour à chaque avis)
+    public double RatingAverage { get; set; }
+    public int RatingCount { get; set; }
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
+
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
 }

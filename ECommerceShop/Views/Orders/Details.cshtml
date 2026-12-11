@@ -2,12 +2,13 @@
 @{
     ViewData["Title"] = "Commande " + Model.OrderNumber;
     var subtotal = Model.Items.Sum(i => i.Quantity * i.UnitPrice);
-    var shipping = Model.Total - subtotal;
+    var shipping = Model.Total - subtotal + Model.Discount;
 }
 
 <div class="container pf-section">
     <a asp-action="Index" class="small">← Retour à mes commandes</a>
-    <h2 class="mt-2 mb-4">Commande <span style="color:var(--pf-lime-dark)">@Model.OrderNumber</span></h2>
+    <h2 class="mt-2 mb-4">Commande <span style="color:var(--pf-lime-dark)">@Model.OrderNumber</span>
+        <span class="badge fs-6 align-middle @Model.Status.Badge()">@Model.Status.Label()</span></h2>
 
     <div class="row g-4">
         <div class="col-md-4">
@@ -25,7 +26,6 @@
                 <table class="table align-middle mb-0">
                     <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Qté</th><th class="text-end">Total</th></tr></thead>
                     <tbody>
-                        <span class="badge @o.Status.Badge()">@o.Status.Label()</span>
                         @foreach (var i in Model.Items)
                         {
                             <tr>
@@ -34,6 +34,10 @@
                                 <td>@i.Quantity</td>
                                 <td class="text-end">@((i.Quantity * i.UnitPrice).ToString("0.00")) TND</td>
                             </tr>
+                        }
+                        @if (Model.Discount > 0)
+                        {
+                            <tr><td colspan="3" class="text-end">Code promo @Model.PromoCode</td><td class="text-end text-success">-@Model.Discount.ToString("0.00") TND</td></tr>
                         }
                         <tr><td colspan="3" class="text-end">Livraison</td><td class="text-end">@(shipping == 0 ? "Offerte" : shipping.ToString("0.00") + " TND")</td></tr>
                         <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">@Model.Total.ToString("0.00") TND</td></tr>

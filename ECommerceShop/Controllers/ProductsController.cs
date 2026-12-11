@@ -1,5 +1,8 @@
-﻿using ECommerceShop.Data;
+﻿using System.Security.Claims;
+using ECommerceShop.Data;
 using ECommerceShop.Models;
+using ECommerceShop.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +40,7 @@ public class ProductsController : Controller
             "price_asc" => query.OrderBy(p => p.Price),
             "price_desc" => query.OrderByDescending(p => p.Price),
             "name" => query.OrderBy(p => p.Name),
+            "rating" => query.OrderByDescending(p => p.RatingAverage).ThenByDescending(p => p.RatingCount),
             _ => query.OrderByDescending(p => p.Popularity)
         };
 
@@ -74,6 +78,70 @@ public class ProductsController : Controller
 
         if (product == null) return NotFound();
 
+        var reviews = await _context.Reviews.Include(r => r.User)
+            .Where(r => r.ProductId == id)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync();
+
+        var reviewerIds = reviews.Select(r => r.UserId).ToList();
+        ViewBag.Reviews = reviews;
+        ViewBag.VerifiedBuyers = (await _context.OrderItems
+            .Where(i => i.ProductId == id && i.Order!.Status != OrderStatus.Cancelled && reviewerIds.Contains(i.Order.UserId))
+            .Select(i => i.Order!.UserId).Distinct().ToListAsync()).ToHashSet();
+
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        ViewBag.MyReview = uid == null ? null : reviews.FirstOrDefault(r => r.UserId == uid);
+
         return View(product);
+    }
+
+    // Ajout ou modification de l'avis du client connecté (un avis par produit)
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Review(int id, int rating, string? comment)
+    {
+        if (!await _context.Products.AnyAsync(p => p.Id == id)) return NotFound();
+
+        if (rating < 1 || rating > 5)
+        {
+            TempData["Error"] = "Choisissez une note entre 1 et 5 étoiles.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+        if (comment?.Length > 1000) comment = comment[..1000];
+
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var review = await _context.Reviews.FirstOrDefaultAsync(r => r.ProductId == id && r.UserId == uid);
+        if (review == null)
+        {
+            _context.Reviews.Add(new Review { ProductId = id, UserId = uid, Rating = rating, Comment = comment });
+            TempData["Success"] = "Merci pour votre avis !";
+        }
+        else
+        {
+            review.Rating = rating;
+            review.Comment = comment;
+            review.CreatedAt = DateTime.Now;
+            TempData["Success"] = "Votre avis a été mis à jour.";
+        }
+        await _context.SaveChangesAsync();
+        await ReviewStats.RefreshAsync(_context, id);
+
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#avis");
+    }
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteReview(int id)
+    {
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var review = await _context.Reviews.FirstOrDefaultAsync(r => r.ProductId == id && r.UserId == uid);
+        if (review != null)
+        {
+            _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
+            await ReviewStats.RefreshAsync(_context, id);
+            TempData["Success"] = "Votre avis a été supprimé.";
+        }
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#avis");
     }
 }

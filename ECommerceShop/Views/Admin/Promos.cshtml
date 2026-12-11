@@ -1,0 +1,107 @@
+@model PromoCode
+@{
+    ViewData["Title"] = "Codes promo";
+    var promos = (List<PromoCode>)ViewBag.Promos;
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Codes <span style="color:var(--pf-lime-dark)">promo</span></h2>
+    <partial name="_AdminNav" />
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="form-card">
+                <h5 class="mb-3">Nouveau code</h5>
+                <form asp-action="Promos" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label"></label>
+                        <input asp-for="Code" class="form-control text-uppercase" placeholder="ex. HIVER20" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="Type" class="form-label"></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="@DiscountType.Percentage">Pourcentage (%)</option>
+                                <option value="@DiscountType.FixedAmount">Montant fixe (TND)</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="Value" class="form-label"></label>
+                            <input asp-for="Value" type="number" step="0.01" min="0.01" class="form-control" />
+                            <span asp-validation-for="Value" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="MinOrderAmount" class="form-label"></label>
+                        <input asp-for="MinOrderAmount" type="number" step="0.01" min="0" class="form-control" />
+                        <span asp-validation-for="MinOrderAmount" class="text-danger small"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="ExpiresAt" class="form-label"></label>
+                            <input asp-for="ExpiresAt" type="date" class="form-control" />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="MaxUses" class="form-label"></label>
+                            <input asp-for="MaxUses" type="number" min="1" class="form-control" placeholder="Illimité" />
+                            <span asp-validation-for="MaxUses" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                    <button type="submit" class="btn btn-lime w-100">CRÉER LE CODE</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            @if (!promos.Any())
+            {
+                <div class="form-card text-center text-muted py-5">
+                    <i class="bi bi-ticket-perforated display-4"></i>
+                    <p class="mt-2 mb-0">Aucun code promo pour le moment.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle cart-table">
+                        <thead><tr><th>Code</th><th>Remise</th><th>Minimum</th><th>Expire</th><th>Utilisations</th><th>Statut</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var p in promos)
+                            {
+                                var expired = p.ExpiresAt.HasValue && p.ExpiresAt.Value.Date < DateTime.Today;
+                                var exhausted = p.MaxUses.HasValue && p.UsedCount >= p.MaxUses.Value;
+                                <tr>
+                                    <td><span class="promo-tag">@p.Code</span></td>
+                                    <td class="fw-bold">@p.Label</td>
+                                    <td>@(p.MinOrderAmount > 0 ? p.MinOrderAmount.ToString("0.00") + " TND" : "—")</td>
+                                    <td>@(p.ExpiresAt?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                    <td>@p.UsedCount@(p.MaxUses.HasValue ? " / " + p.MaxUses : "")</td>
+                                    <td>
+                                        @if (!p.IsActive) { <span class="badge bg-secondary">Inactif</span> }
+                                        else if (expired) { <span class="badge bg-danger">Expiré</span> }
+                                        else if (exhausted) { <span class="badge bg-warning text-dark">Épuisé</span> }
+                                        else { <span class="badge bg-success">Actif</span> }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <form asp-action="TogglePromo" asp-route-id="@p.Id" method="post" class="d-inline">
+                                            <button class="btn btn-sm btn-outline-dark" title="@(p.IsActive ? "Désactiver" : "Activer")"><i class="bi @(p.IsActive ? "bi-pause-fill" : "bi-play-fill")"></i></button>
+                                        </form>
+                                        <form asp-action="DeletePromo" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer le code @p.Code ?');">
+                                            <button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

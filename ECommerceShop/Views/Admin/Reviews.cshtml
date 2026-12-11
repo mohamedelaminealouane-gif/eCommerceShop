@@ -1,0 +1,42 @@
+@model List<Review>
+@{
+    ViewData["Title"] = "Avis clients";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Avis <span style="color:var(--pf-lime-dark)">clients</span></h2>
+    <partial name="_AdminNav" />
+
+    @if (!Model.Any())
+    {
+        <div class="form-card text-center text-muted py-5">
+            <i class="bi bi-star display-4"></i>
+            <p class="mt-2 mb-0">Aucun avis pour le moment.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle cart-table">
+                <thead><tr><th>Produit</th><th>Client</th><th>Note</th><th>Commentaire</th><th>Date</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td><a asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId" class="fw-semibold text-dark">@r.Product?.Name</a></td>
+                            <td>@($"{r.User?.FirstName} {r.User?.LastName}".Trim())<div class="small text-muted">@r.User?.Email</div></td>
+                            <td class="text-nowrap"><partial name="_Stars" model="(double)r.Rating" /></td>
+                            <td class="small" style="max-width:360px">@r.Comment</td>
+                            <td class="small text-nowrap">@r.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <form asp-action="DeleteReview" asp-route-id="@r.Id" method="post" onsubmit="return confirm('Supprimer cet avis ?');">
+                                    <button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using ECommerceShop.Data;
 using ECommerceShop.Models;
+using ECommerceShop.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,47 @@ public class CartController : Controller
             .Where(c => c.UserId == UserId)
             .OrderBy(c => c.Id)
             .ToListAsync();
+
+        var subtotal = items.Sum(i => i.Quantity * i.Product!.Price);
+        var (promo, promoError) = await PromoSession.ResolveAsync(HttpContext, _context, subtotal);
+        if (promoError != null && items.Any()) TempData["Error"] = promoError;
+        ViewBag.Promo = promo;
         return View(items);
+    }
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApplyPromo(string? code)
+    {
+        code = code?.Trim().ToUpperInvariant();
+        if (string.IsNullOrEmpty(code))
+        {
+            TempData["Error"] = "Saisissez un code promo.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var subtotal = await _context.CartItems.Where(c => c.UserId == UserId)
+            .SumAsync(c => (decimal?)c.Quantity * c.Product!.Price) ?? 0;
+        var promo = await _context.PromoCodes.FirstOrDefaultAsync(p => p.Code == code);
+        var error = promo == null ? "Code promo invalide." : promo.Validate(subtotal);
+
+        if (error != null)
+        {
+            TempData["Error"] = error;
+        }
+        else
+        {
+            PromoSession.Set(HttpContext, promo!.Code);
+            TempData["Success"] = $"Code « {promo.Code} » appliqué : {promo.Label}.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public IActionResult RemovePromo()
+    {
+        PromoSession.Clear(HttpContext);
+        TempData["Success"] = "Code promo retiré.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -112,6 +153,7 @@ public class CartController : Controller
         var items = _context.CartItems.Where(c => c.UserId == UserId);
         _context.CartItems.RemoveRange(items);
         await _context.SaveChangesAsync();
+        PromoSession.Clear(HttpContext);
         return RedirectToAction(nameof(Index));
     }
 

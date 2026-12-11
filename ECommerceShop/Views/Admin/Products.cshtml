@@ -10,7 +10,7 @@
 
     <div class="mb-3 d-flex gap-2">
         <a asp-action="Products" class="btn btn-sm @(lowOnly ? "btn-outline-dark" : "btn-dark")">Tous</a>
-        <a asp-action="Products" asp-route-lowOnly="true" class="btn btn-sm @(lowOnly ? "btn-dark" : "btn-outline-dark")">Stock faible (≤ @AdminController.LowStockLimit)</a>
+        <a asp-action="Products" asp-route-lowOnly="true" class="btn btn-sm @(lowOnly ? "btn-dark" : "btn-outline-dark")">Stock faible (≤ @ECommerceShop.Controllers.AdminController.LowStockLimit)</a>
     </div>
 
     <div class="table-responsive">
@@ -28,7 +28,7 @@
                             {
                                 <span class="badge bg-danger">Rupture</span>
                             }
-                            else if (p.Stock <= AdminController.LowStockLimit)
+                            else if (p.Stock <= ECommerceShop.Controllers.AdminController.LowStockLimit)
                             {
 
                                 <span class="badge bg-warning text-dark">@p.Stock</span>

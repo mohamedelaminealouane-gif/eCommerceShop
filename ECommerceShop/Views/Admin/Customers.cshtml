@@ -1,0 +1,34 @@
+@model List<CustomerRow>
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="container pf-section">
+    <h2 class="mb-3 text-uppercase">Nos <span style="color:var(--pf-lime-dark)">clients</span></h2>
+    <partial name="_AdminNav" />
+
+    <p class="text-muted small mb-3">@Model.Count client(s) inscrit(s)</p>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Ville</th><th>Commandes</th><th class="text-end">Total dépensé</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(string.IsNullOrWhiteSpace(c.Name) ? "—" : c.Name)</td>
+                        <td>@c.Email</td>
+                        <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
+                        <td>@(string.IsNullOrWhiteSpace(c.City) ? "—" : c.City)</td>
+                        <td>@c.OrdersCount</td>
+                        <td class="text-end">@c.TotalSpent.ToString("0.00") TND</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any())
+        {
+            <p class="text-muted">Aucun client pour le moment.</p>
+        }
+    </div>
+</div>

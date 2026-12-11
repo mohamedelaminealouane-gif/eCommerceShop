@@ -18,9 +18,8 @@
     {
         <div class="table-responsive">
             <table class="table align-middle">
-                <thead><tr><th>N° commande</th><th>Date</th><th>Articles</th><th>Total</th><th></th></tr></thead>
+                <thead><tr><th>N° commande</th><th>Date</th><th>Articles</th><th>Total</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
-                    <span class="badge @o.Status.Badge()">@o.Status.Label()</span>
                     @foreach (var o in Model)
                     {
                         <tr>
@@ -28,6 +27,7 @@
                             <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
                             <td>@o.Items.Sum(i => i.Quantity)</td>
                             <td>@o.Total.ToString("0.00") TND</td>
+                            <td><span class="badge @o.Status.Badge()">@o.Status.Label()</span></td>
                             <td class="text-end"><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Détails</a></td>
                         </tr>
                     }

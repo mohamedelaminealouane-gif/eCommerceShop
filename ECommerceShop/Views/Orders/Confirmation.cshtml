@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Commande confirmée";
     var subtotal = Model.Items.Sum(i => i.Quantity * i.UnitPrice);
-    var shipping = Model.Total - subtotal;
+    var shipping = Model.Total - subtotal + Model.Discount;
 }
 
 <div class="container pf-section">
@@ -36,6 +36,10 @@
                             <td>@i.Product?.Name <small class="text-muted">× @i.Quantity</small></td>
                             <td class="text-end">@((i.Quantity * i.UnitPrice).ToString("0.00")) TND</td>
                         </tr>
+                    }
+                    @if (Model.Discount > 0)
+                    {
+                        <tr><td>Code promo @Model.PromoCode</td><td class="text-end text-success">-@Model.Discount.ToString("0.00") TND</td></tr>
                     }
                     <tr><td>Livraison</td><td class="text-end">@(shipping == 0 ? "Offerte" : shipping.ToString("0.00") + " TND")</td></tr>
                     <tr class="fw-bold"><td>Total</td><td class="text-end">@Model.Total.ToString("0.00") TND</td></tr>

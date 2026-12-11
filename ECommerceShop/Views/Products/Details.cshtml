@@ -1,6 +1,10 @@
 ﻿@model Product
 @{
     ViewData["Title"] = Model.Name;
+    var reviews = (List<Review>)ViewBag.Reviews;
+    var verified = (HashSet<string>)ViewBag.VerifiedBuyers;
+    var myReview = ViewBag.MyReview as Review;
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
 <div class="container pf-section">
@@ -23,7 +27,18 @@
         <div class="col-md-6">
             <span class="pf-card-cat">@Model.Category?.Name</span>
             <h2 class="mt-1">@Model.Name</h2>
-            <p class="text-muted">Marque : <b>@Model.Brand</b></p>
+            <p class="text-muted mb-1">Marque : <b>@Model.Brand</b></p>
+            <a href="#avis" class="d-inline-flex align-items-center gap-2 mb-3 text-dark small">
+                <partial name="_Stars" model="Model.RatingAverage" />
+                @if (Model.RatingCount > 0)
+                {
+                    <span><b>@Model.RatingAverage.ToString("0.0")</b>/5 · @Model.RatingCount avis</span>
+                }
+                else
+                {
+                    <span class="text-muted">Aucun avis, soyez le premier !</span>
+                }
+            </a>
             <p class="display-6 fw-bold">@Model.Price.ToString("0.00") TND</p>
             <p>@Model.Description</p>
 
@@ -49,4 +64,92 @@
             <a asp-action="Index" class="btn btn-outline-dark mt-2">← Retour au catalogue</a>
         </div>
     </div>
+
+    <section id="avis" class="mt-5">
+        <h3 class="text-uppercase mb-4">Avis <span style="color:var(--pf-lime-dark)">clients</span></h3>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="summary-card rating-summary">
+                    <div class="rating-big">@(Model.RatingCount > 0 ? Model.RatingAverage.ToString("0.0") : "—")<small>/5</small></div>
+                    <partial name="_Stars" model="Model.RatingAverage" />
+                    <div class="small text-secondary mt-1">@Model.RatingCount avis</div>
+                    <hr class="border-secondary" />
+                    @for (int star = 5; star >= 1; star--)
+                    {
+                        var n = reviews.Count(r => r.Rating == star);
+                        var pct = reviews.Count == 0 ? 0 : n * 100 / reviews.Count;
+                        <div class="rating-bar">
+                            <span>@star <i class="bi bi-star-fill"></i></span>
+                            <div class="bar"><div style="width:@pct%"></div></div>
+                            <span>@n</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                @if (signedIn)
+                {
+                    <div class="form-card mb-4">
+                        <h5 class="mb-3">@(myReview == null ? "Donnez votre avis" : "Modifier votre avis")</h5>
+                        <form asp-action="Review" asp-route-id="@Model.Id" method="post">
+                            <div class="star-input mb-3">
+                                @for (int star = 5; star >= 1; star--)
+                                {
+                                    <input type="radio" id="star@(star)" name="rating" value="@star" checked="@(myReview?.Rating == star)" required />
+                                    <label for="star@(star)" title="@star étoile(s)"><i class="bi bi-star-fill"></i></label>
+                                }
+                            </div>
+                            <textarea name="comment" class="form-control mb-3" rows="3" maxlength="1000" placeholder="Partagez votre expérience avec ce produit (facultatif)">@myReview?.Comment</textarea>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-lime">@(myReview == null ? "PUBLIER" : "METTRE À JOUR")</button>
+                            </div>
+                        </form>
+                        @if (myReview != null)
+                        {
+                            <form asp-action="DeleteReview" asp-route-id="@Model.Id" method="post" class="mt-2">
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer mon avis</button>
+                            </form>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="form-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span>Connectez-vous pour noter ce produit.</span>
+                        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@(Context.Request.Path + "#avis")" class="btn btn-lime btn-sm">SE CONNECTER</a>
+                    </div>
+                }
+
+                @if (!reviews.Any())
+                {
+                    <p class="text-muted">Aucun avis pour ce produit pour le moment.</p>
+                }
+                @foreach (var r in reviews)
+                {
+                    var name = $"{r.User?.FirstName} {r.User?.LastName}".Trim();
+                    if (string.IsNullOrEmpty(name)) name = "Client";
+                    <div class="pf-review h-auto mb-3">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="pf-avatar">@name[0]</div>
+                            <div>
+                                <div class="fw-semibold">
+                                    @name
+                                    @if (verified.Contains(r.UserId))
+                                    {
+                                        <span class="badge bg-success ms-1"><i class="bi bi-patch-check"></i> Achat vérifié</span>
+                                    }
+                                </div>
+                                <div class="small text-muted"><partial name="_Stars" model="(double)r.Rating" /> · @r.CreatedAt.ToString("dd/MM/yyyy")</div>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(r.Comment))
+                        {
+                            <p class="mb-0">@r.Comment</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
 </div>

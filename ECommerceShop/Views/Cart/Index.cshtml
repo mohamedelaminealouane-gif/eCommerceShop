@@ -2,7 +2,9 @@
 @{
     ViewData["Title"] = "Mon panier";
     var subtotal = Model.Sum(i => i.Quantity * i.Product!.Price);
-    var shipping = ShippingPolicy.Fee(subtotal);
+    var promo = ViewBag.Promo as PromoCode;
+    var discount = promo?.DiscountFor(subtotal) ?? 0;
+    var shipping = ShippingPolicy.Fee(subtotal - discount);
 }
 
 <div class="container pf-section">
@@ -72,12 +74,33 @@
                 <div class="summary-card">
                     <h5 class="mb-3 text-uppercase">Récapitulatif</h5>
                     <div class="line"><span>Sous-total</span><span>@subtotal.ToString("0.00") TND</span></div>
+                    @if (promo != null)
+                    {
+                        <div class="line text-lime"><span><i class="bi bi-tag-fill"></i> @promo.Code (@promo.Label)</span><span>-@discount.ToString("0.00") TND</span></div>
+                    }
                     <div class="line"><span>Livraison</span><span>@(shipping == 0 ? "Offerte" : shipping.ToString("0.00") + " TND")</span></div>
                     @if (shipping > 0)
                     {
                         <small class="text-secondary d-block mb-2">Livraison offerte dès @ShippingPolicy.FreeThreshold.ToString("0") TND</small>
                     }
-                    <div class="line total"><span>Total</span><span>@((subtotal + shipping).ToString("0.00")) TND</span></div>
+                    <div class="line total"><span>Total</span><span>@((subtotal - discount + shipping).ToString("0.00")) TND</span></div>
+
+                    <div class="promo-box">
+                        @if (promo == null)
+                        {
+                            <form asp-action="ApplyPromo" method="post" class="d-flex gap-2">
+                                <input type="text" name="code" class="form-control form-control-sm" placeholder="Code promo" maxlength="30" autocomplete="off" />
+                                <button type="submit" class="btn btn-sm btn-lime">APPLIQUER</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="RemovePromo" method="post" class="d-flex justify-content-between align-items-center">
+                                <span class="small"><i class="bi bi-check-circle-fill text-lime"></i> Code <b>@promo.Code</b> appliqué</span>
+                                <button type="submit" class="btn btn-sm btn-outline-light">Retirer</button>
+                            </form>
+                        }
+                    </div>
                     <a asp-controller="Orders" asp-action="Checkout" class="btn btn-lime w-100 mt-3">COMMANDER</a>
                 </div>
             </div>

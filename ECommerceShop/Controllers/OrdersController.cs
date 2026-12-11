@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using ECommerceShop.Data;
 using ECommerceShop.Models;
+using ECommerceShop.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -66,6 +67,7 @@ public class OrdersController : Controller
             Phone = user?.PhoneNumberContact ?? user?.PhoneNumber ?? "",
             Items = items
         };
+        vm.Promo = await ResolvePromo(vm.Subtotal);
         return View(vm);
     }
 
@@ -76,6 +78,7 @@ public class OrdersController : Controller
         if (!items.Any()) return RedirectToAction("Index", "Cart");
 
         model.Items = items;
+        model.Promo = await ResolvePromo(model.Subtotal);
         if (!ModelState.IsValid) return View(model);
 
         // Vérification du stock
@@ -97,6 +100,8 @@ public class OrdersController : Controller
             Address = model.Address,
             City = model.City,
             Phone = model.Phone,
+            PromoCode = model.Promo?.Code,
+            Discount = model.Discount,
             Total = model.Total,
             Items = items.Select(i => new OrderItem
             {
@@ -113,11 +118,21 @@ public class OrdersController : Controller
             i.Product.Popularity += i.Quantity;
         }
 
+        if (model.Promo != null) model.Promo.UsedCount++;
+
         _context.Orders.Add(order);
         _context.CartItems.RemoveRange(items);
         await _context.SaveChangesAsync();   // tout ou rien
+        PromoSession.Clear(HttpContext);
 
         return RedirectToAction(nameof(Confirmation), new { id = order.Id });
+    }
+
+    private async Task<PromoCode?> ResolvePromo(decimal subtotal)
+    {
+        var (promo, error) = await PromoSession.ResolveAsync(HttpContext, _context, subtotal);
+        if (error != null) TempData["Error"] = error;
+        return promo;
     }
 
     private Task<List<CartItem>> GetCartItems() =>

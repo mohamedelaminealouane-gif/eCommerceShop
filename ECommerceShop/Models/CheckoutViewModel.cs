@@ -25,7 +25,11 @@ public class CheckoutViewModel
     [ValidateNever]
     public List<CartItem> Items { get; set; } = new();
 
+    [ValidateNever]
+    public PromoCode? Promo { get; set; }
+
     public decimal Subtotal => Items.Sum(i => i.Quantity * (i.Product?.Price ?? 0));
-    public decimal Shipping => ShippingPolicy.Fee(Subtotal);
-    public decimal Total => Subtotal + Shipping;
+    public decimal Discount => Promo?.DiscountFor(Subtotal) ?? 0;
+    public decimal Shipping => ShippingPolicy.Fee(Subtotal - Discount);
+    public decimal Total => Subtotal - Discount + Shipping;
 }

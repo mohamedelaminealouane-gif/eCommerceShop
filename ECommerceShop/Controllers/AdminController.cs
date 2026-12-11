@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using ECommerceShop.Data;
 using ECommerceShop.Models;
+using ECommerceShop.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -158,5 +159,77 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
         TempData["Success"] = $"Stock de « {p.Name} » mis à jour : {p.Stock}.";
         return RedirectToAction(nameof(Products));
+    }
+
+    // ===== Codes promo =====
+    public async Task<IActionResult> Promos()
+    {
+        ViewBag.Promos = await _context.PromoCodes.OrderByDescending(p => p.Id).ToListAsync();
+        return View(new PromoCode { Value = 10 });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Promos(PromoCode model)
+    {
+        model.Code = (model.Code ?? "").Trim().ToUpperInvariant();
+        if (model.Type == DiscountType.Percentage && model.Value > 100)
+            ModelState.AddModelError(nameof(model.Value), "Un pourcentage ne peut pas dépasser 100 %.");
+        if (await _context.PromoCodes.AnyAsync(p => p.Code == model.Code))
+            ModelState.AddModelError(nameof(model.Code), "Ce code existe déjà.");
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Promos = await _context.PromoCodes.OrderByDescending(p => p.Id).ToListAsync();
+            return View(model);
+        }
+
+        model.Id = 0;
+        model.UsedCount = 0;
+        _context.PromoCodes.Add(model);
+        await _context.SaveChangesAsync();
+        TempData["Success"] = $"Code promo « {model.Code} » créé ({model.Label}).";
+        return RedirectToAction(nameof(Promos));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> TogglePromo(int id)
+    {
+        var promo = await _context.PromoCodes.FindAsync(id);
+        if (promo == null) return NotFound();
+        promo.IsActive = !promo.IsActive;
+        await _context.SaveChangesAsync();
+        TempData["Success"] = $"Code « {promo.Code} » {(promo.IsActive ? "activé" : "désactivé")}.";
+        return RedirectToAction(nameof(Promos));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePromo(int id)
+    {
+        var promo = await _context.PromoCodes.FindAsync(id);
+        if (promo == null) return NotFound();
+        _context.PromoCodes.Remove(promo);
+        await _context.SaveChangesAsync();
+        TempData["Success"] = $"Code « {promo.Code} » supprimé.";
+        return RedirectToAction(nameof(Promos));
+    }
+
+    // ===== Avis clients =====
+    public async Task<IActionResult> Reviews()
+    {
+        var reviews = await _context.Reviews.Include(r => r.Product).Include(r => r.User)
+            .OrderByDescending(r => r.CreatedAt).ToListAsync();
+        return View(reviews);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteReview(int id)
+    {
+        var review = await _context.Reviews.FindAsync(id);
+        if (review == null) return NotFound();
+        _context.Reviews.Remove(review);
+        await _context.SaveChangesAsync();
+        await ReviewStats.RefreshAsync(_context, review.ProductId);
+        TempData["Success"] = "Avis supprimé.";
+        return RedirectToAction(nameof(Reviews));
     }
 }

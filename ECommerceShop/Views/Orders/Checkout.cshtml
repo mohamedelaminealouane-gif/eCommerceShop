@@ -58,6 +58,10 @@
                 }
                 <hr class="border-secondary" />
                 <div class="line"><span>Sous-total</span><span>@Model.Subtotal.ToString("0.00") TND</span></div>
+                @if (Model.Promo != null)
+                {
+                    <div class="line text-lime"><span><i class="bi bi-tag-fill"></i> @Model.Promo.Code (@Model.Promo.Label)</span><span>-@Model.Discount.ToString("0.00") TND</span></div>
+                }
                 <div class="line"><span>Livraison</span><span>@(Model.Shipping == 0 ? "Offerte" : Model.Shipping.ToString("0.00") + " TND")</span></div>
                 <div class="line total"><span>Total</span><span>@Model.Total.ToString("0.00") TND</span></div>
                 <a asp-controller="Cart" asp-action="Index" class="btn btn-ghost w-100 mt-3">← Modifier le panier</a>

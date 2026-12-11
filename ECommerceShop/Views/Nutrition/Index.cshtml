@@ -1,0 +1,142 @@
+@model NutritionViewModel
+@{
+    ViewData["Title"] = "Calculateur de besoins nutritionnels";
+    var res = Model.Result;
+}
+
+<div class="container pf-section">
+    <h2 class="mb-1 text-uppercase">Calculateur de <span style="color:var(--pf-lime-dark)">besoins</span></h2>
+    <p class="text-muted mb-4">Calculez vos calories et macronutriments journaliers selon votre objectif, puis découvrez les produits adaptés.</p>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="form-card">
+                <form asp-action="Index" method="post" id="nutrition-form">
+                    <label class="form-label fw-semibold">Votre objectif</label>
+                    <div class="goal-picker mb-3">
+                        @foreach (var g in Enum.GetValues<FitnessGoal>())
+                        {
+                            var icon = g == FitnessGoal.LoseWeight ? "bi-fire" : g == FitnessGoal.GainMuscle ? "bi-lightning-charge-fill" : "bi-arrow-left-right";
+                            <input type="radio" asp-for="Goal" value="@g" id="goal-@g" />
+                            <label for="goal-@g"><i class="bi @icon"></i>@g.Label()</label>
+                        }
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="Sex" class="form-label"></label>
+                            <select asp-for="Sex" class="form-select">
+                                <option value="@Sex.Male">Homme</option>
+                                <option value="@Sex.Female">Femme</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="Age" class="form-label"></label>
+                            <input asp-for="Age" type="number" min="15" max="90" class="form-control" placeholder="ex. 25" />
+                            <span asp-validation-for="Age" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="Weight" class="form-label"></label>
+                            <input asp-for="Weight" type="number" step="0.1" min="30" max="250" class="form-control" placeholder="ex. 75" />
+                            <span asp-validation-for="Weight" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="Height" class="form-label"></label>
+                            <input asp-for="Height" type="number" min="120" max="230" class="form-control" placeholder="ex. 178" />
+                            <span asp-validation-for="Height" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Activity" class="form-label"></label>
+                        <select asp-for="Activity" class="form-select">
+                            @foreach (var a in Enum.GetValues<ActivityLevel>())
+                            {
+                                <option value="@a">@a.Label()</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-lime w-100 py-2"><i class="bi bi-calculator"></i> CALCULER MES BESOINS</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            @if (res == null)
+            {
+                <div class="summary-card h-100 d-flex flex-column justify-content-center text-center py-5">
+                    <i class="bi bi-clipboard2-pulse confirm-icon"></i>
+                    <h5 class="mt-3">Vos résultats s'afficheront ici</h5>
+                    <p class="text-secondary mb-0">Formule de Mifflin-St Jeor, ajustée à votre activité et à votre objectif.</p>
+                </div>
+            }
+            else
+            {
+                var protKcal = res.Protein * 4; var carbKcal = res.Carbs * 4; var fatKcal = res.Fat * 9;
+                var totalKcal = Math.Max(1, protKcal + carbKcal + fatKcal);
+                <div class="summary-card">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <small class="text-secondary text-uppercase">Objectif : @Model.Goal.Label()</small>
+                            <div class="kcal-big">@res.Calories.ToString("N0") <small>kcal / jour</small></div>
+                        </div>
+                        <div class="text-end small text-secondary">
+                            Métabolisme de base : <b class="text-white">@res.Bmr.ToString("N0") kcal</b><br />
+                            Maintien : <b class="text-white">@res.Maintenance.ToString("N0") kcal</b><br />
+                            IMC : <b class="text-white">@res.Bmi.ToString("0.0")</b>
+                        </div>
+                    </div>
+
+                    <div class="macro-bar my-3">
+                        <div class="p" style="width:@(protKcal * 100 / totalKcal)%"></div>
+                        <div class="c" style="width:@(carbKcal * 100 / totalKcal)%"></div>
+                        <div class="f" style="width:@(fatKcal * 100 / totalKcal)%"></div>
+                    </div>
+
+                    <div class="row g-2 text-center">
+                        <div class="col-4"><div class="macro-tile"><span class="dot p"></span><small>Protéines</small><b>@res.Protein g</b><small>@(protKcal * 100 / totalKcal) %</small></div></div>
+                        <div class="col-4"><div class="macro-tile"><span class="dot c"></span><small>Glucides</small><b>@res.Carbs g</b><small>@(carbKcal * 100 / totalKcal) %</small></div></div>
+                        <div class="col-4"><div class="macro-tile"><span class="dot f"></span><small>Lipides</small><b>@res.Fat g</b><small>@(fatKcal * 100 / totalKcal) %</small></div></div>
+                    </div>
+
+                    <hr class="border-secondary" />
+                    <div class="small text-secondary">
+                        <div><i class="bi bi-droplet-fill text-lime"></i> Eau : environ <b class="text-white">@res.Water.ToString("0.0") L</b> par jour</div>
+                        @if (res.WeeklyChangeKg != 0)
+                        {
+                            <div><i class="bi bi-graph-@(res.WeeklyChangeKg > 0 ? "up" : "down")-arrow text-lime"></i>
+                                Évolution estimée : <b class="text-white">@(res.WeeklyChangeKg > 0 ? "+" : "")@res.WeeklyChangeKg.ToString("0.0#") kg</b> par semaine</div>
+                        }
+                        <div><i class="bi bi-cup-straw text-lime"></i> Une dose de whey (24 g) couvre <b class="text-white">@(24 * 100 / Math.Max(1, res.Protein)) %</b> de vos protéines</div>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle"></i> Estimation indicative, elle ne remplace pas l'avis d'un médecin ou d'un nutritionniste.</p>
+            }
+        </div>
+    </div>
+
+    @if (res != null && Model.Recommendations.Any())
+    {
+        <div class="pf-section-head mt-5">
+            <h3 class="text-uppercase">Recommandé pour <span style="color:var(--pf-lime-dark)">vous</span></h3>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+            @foreach (var r in Model.Recommendations)
+            {
+                <div class="col d-flex flex-column">
+                    <partial name="_ProductCard" model="r.Product" />
+                    <p class="reco-reason"><i class="bi bi-lightbulb"></i> @r.Reason</p>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (res != null)
+    {
+        <script>document.querySelector('.kcal-big')?.closest('.summary-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });</script>
+    }
+}

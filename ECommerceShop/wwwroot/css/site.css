@@ -947,3 +947,248 @@ html, body {
         font-family: 'Montserrat';
         font-size: 1.35rem
     }
+/* ===== Notes & avis ===== */
+.pf-card-rating {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .72rem;
+    color: #4b5560;
+    margin-top: .2rem;
+    min-height: 1.1rem
+}
+
+    .pf-card-rating .pf-stars {
+        font-size: .72rem
+    }
+
+.rating-summary {
+    position: static;
+    text-align: center
+}
+
+.rating-big {
+    font-family: 'Montserrat';
+    font-weight: 900;
+    font-size: 3rem;
+    color: var(--pf-lime);
+    line-height: 1
+}
+
+    .rating-big small {
+        font-size: 1rem;
+        color: var(--pf-muted)
+    }
+
+.rating-summary .pf-stars {
+    font-size: 1.1rem
+}
+
+.rating-bar {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .8rem;
+    margin-bottom: .35rem
+}
+
+    .rating-bar span:first-child {
+        width: 2.4rem;
+        text-align: left;
+        color: #f5b301
+    }
+
+    .rating-bar span:last-child {
+        width: 1.5rem;
+        text-align: right;
+        color: var(--pf-muted)
+    }
+
+    .rating-bar .bar {
+        flex: 1;
+        height: 8px;
+        background: var(--pf-surface);
+        border-radius: 4px;
+        overflow: hidden
+    }
+
+        .rating-bar .bar div {
+            height: 100%;
+            background: var(--pf-lime)
+        }
+
+/* Sélecteur d'étoiles (ordre inversé pour colorer au survol) */
+.star-input {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: .2rem
+}
+
+    .star-input input {
+        position: absolute;
+        opacity: 0;
+        width: 0
+    }
+
+    .star-input label {
+        font-size: 1.8rem;
+        color: #c9cfd5;
+        cursor: pointer;
+        transition: .15s
+    }
+
+    .star-input input:checked ~ label,
+    .star-input label:hover,
+    .star-input label:hover ~ label {
+        color: #f5b301
+    }
+
+    .star-input input:focus-visible + label {
+        outline: 2px solid var(--pf-lime-dark);
+        border-radius: 4px
+    }
+
+/* ===== Codes promo ===== */
+.promo-box {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--pf-border)
+}
+
+    .promo-box .form-control {
+        background: var(--pf-surface);
+        border-color: var(--pf-border);
+        color: #fff;
+        text-transform: uppercase
+    }
+
+        .promo-box .form-control::placeholder {
+            color: var(--pf-muted);
+            text-transform: none
+        }
+
+.promo-tag {
+    display: inline-block;
+    font-family: 'Montserrat';
+    font-weight: 800;
+    letter-spacing: .05em;
+    background: var(--pf-bg);
+    color: var(--pf-lime);
+    padding: .2rem .6rem;
+    border-radius: 6px;
+    border: 1px dashed var(--pf-lime-dark)
+}
+
+/* ===== Calculateur nutrition ===== */
+.goal-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem
+}
+
+    .goal-picker input {
+        position: absolute;
+        opacity: 0;
+        width: 0
+    }
+
+    .goal-picker label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .3rem;
+        text-align: center;
+        padding: .8rem .4rem;
+        border: 2px solid #dfe3e7;
+        border-radius: 10px;
+        background: #fff;
+        font-size: .8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .15s
+    }
+
+        .goal-picker label i {
+            font-size: 1.4rem
+        }
+
+    .goal-picker input:checked + label {
+        border-color: var(--pf-lime-dark);
+        background: var(--pf-bg);
+        color: var(--pf-lime)
+    }
+
+    .goal-picker input:focus-visible + label {
+        outline: 2px solid var(--pf-lime-dark)
+    }
+
+.kcal-big {
+    font-family: 'Montserrat';
+    font-weight: 900;
+    font-size: 2.6rem;
+    color: var(--pf-lime);
+    line-height: 1.1
+}
+
+    .kcal-big small {
+        font-size: .9rem;
+        color: var(--pf-muted);
+        font-weight: 600
+    }
+
+.macro-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--pf-surface)
+}
+
+    .macro-bar div {
+        height: 100%
+    }
+
+.macro-bar .p, .macro-tile .dot.p { background: var(--pf-lime) }
+.macro-bar .c, .macro-tile .dot.c { background: #4cc9f0 }
+.macro-bar .f, .macro-tile .dot.f { background: #f5b301 }
+
+.macro-tile {
+    background: var(--pf-surface);
+    border-radius: 10px;
+    padding: .8rem .4rem
+}
+
+    .macro-tile .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%
+    }
+
+    .macro-tile small {
+        display: block;
+        color: var(--pf-muted);
+        font-size: .72rem;
+        text-transform: uppercase
+    }
+
+    .macro-tile b {
+        display: block;
+        font-family: 'Montserrat';
+        font-size: 1.4rem;
+        color: #fff
+    }
+
+.reco-reason {
+    font-size: .78rem;
+    color: #4b5560;
+    margin: .5rem .2rem 0
+}
+
+    .reco-reason i {
+        color: var(--pf-lime-dark)
+    }
+
+.pf-nav a.pf-nav-highlight {
+    color: var(--pf-lime)
+}

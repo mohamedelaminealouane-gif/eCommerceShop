@@ -12,6 +12,17 @@
         <span class="pf-card-cat">@Model.Category?.Name</span>
         <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="pf-card-name">@Model.Name</a>
         <span class="pf-card-brand">@Model.Brand</span>
+        <div class="pf-card-rating">
+            @if (Model.RatingCount > 0)
+            {
+                <partial name="_Stars" model="Model.RatingAverage" />
+                <span>@Model.RatingAverage.ToString("0.0") (@Model.RatingCount)</span>
+            }
+            else
+            {
+                <span class="text-muted">Pas encore d'avis</span>
+            }
+        </div>
         <div class="pf-card-foot">
             <span class="pf-price">@Model.Price.ToString("0.00") TND</span>
             @if (Model.Stock > 0)

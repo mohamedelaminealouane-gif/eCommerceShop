@@ -18,6 +18,12 @@ public class Order
     public string City { get; set; } = "";
     public string Phone { get; set; } = "";
 
+    // Code promo appliqué (le cas échéant)
+    public string? PromoCode { get; set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal Discount { get; set; }
+
     [Column(TypeName = "decimal(18,2)")]
     public decimal Total { get; set; }
 
